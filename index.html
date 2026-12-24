@@ -598,5 +598,61 @@ document.getElementById("year").textContent = new Date().getFullYear();
   })();
 })();
 </script>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<style>
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.side-btn,.action,.sbtn,.gtab,nav a,.chip{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.side-btn::after,.action::after,.sbtn::after,.gtab::after,nav a::after{content:"";position:absolute;top:0;left:-80%;
+width:50%;height:100%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.side-btn:hover::after,.action:hover::after,.sbtn:hover::after,.gtab:hover::after,nav a:hover::after{left:130%;transition:left .6s}
+.side-btn:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 0 28px #22d3ee}
+.action:hover{transform:perspective(300px) rotateX(18deg) translateY(-4px);box-shadow:0 12px 26px #7c5cff}
+nav a:hover{transform:rotate(-3deg) scale(1.1);border-color:#ff5fa2;box-shadow:0 0 18px #ff5fa2}
+.sbtn:hover,.gtab:hover{transform:scale(1.1);box-shadow:0 0 22px #ff5fa2}
+.chip:hover{transform:translateY(-3px);box-shadow:0 0 14px #22d3ee}
+@media print{#bg3d{display:none}}
+</style>
+<script>
+(function(){
+  var cv = document.getElementById("bg3d"), c = cv.getContext("2d");
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W, H, mx = 0, my = 0, t = 0, pts = [];
+  var names = ["AWS","Docker","Kubernetes","Terraform","Jenkins","Linux","Git","Grafana"];
+  var N = 140;
+  for (var i = 0; i < N; i++){
+    var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    pts.push({x: Math.cos(a) * r, y: y, z: Math.sin(a) * r, n: i % 17 === 5 ? names[(i - 5) / 17] : null});
+  }
+  function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; if (still) draw(); }
+  function draw(){
+    c.clearRect(0, 0, W, H);
+    var R = Math.min(W, H) * .42, ry = t + mx, rx = .35 + my;
+    var p = pts.map(function(q){
+      var x = q.x * Math.cos(ry) - q.z * Math.sin(ry), z = q.x * Math.sin(ry) + q.z * Math.cos(ry);
+      var y = q.y * Math.cos(rx) - z * Math.sin(rx); z = q.y * Math.sin(rx) + z * Math.cos(rx);
+      var s = 3 / (3 - z);
+      return {x: W / 2 + x * R * s, y: H / 2 + y * R * s, z: z, s: s, n: q.n};
+    });
+    c.lineWidth = 1;
+    for (var i = 0; i < N; i++) for (var j = i + 1; j < N; j++){
+      var dx = p[i].x - p[j].x, dy = p[i].y - p[j].y;
+      if (dx * dx + dy * dy < R * R * .07){
+        c.strokeStyle = "rgba(124,92,255," + (.08 + .14 * (p[i].z + 1) / 2) + ")";
+        c.beginPath(); c.moveTo(p[i].x, p[i].y); c.lineTo(p[j].x, p[j].y); c.stroke();
+      }
+    }
+    p.forEach(function(q){
+      var o = .2 + .5 * (q.z + 1) / 2;
+      c.fillStyle = "rgba(34,211,238," + o + ")";
+      c.beginPath(); c.arc(q.x, q.y, 2 * q.s, 0, 7); c.fill();
+      if (q.n){ c.font = "bold " + Math.round(13 * q.s) + "px system-ui"; c.fillStyle = "rgba(255,160,205," + o + ")"; c.fillText(q.n, q.x + 8, q.y); }
+    });
+  }
+  addEventListener("resize", size);
+  addEventListener("mousemove", function(e){ if (still) return; mx = (e.clientX / W - .5) * 1.2; my = (e.clientY / H - .5) * .8; });
+  size();
+  if (!still) (function loop(){ t += .003; draw(); requestAnimationFrame(loop); })();
+})();
+</script>
 </body>
 </html>
