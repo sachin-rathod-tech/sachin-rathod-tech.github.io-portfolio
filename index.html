@@ -166,7 +166,20 @@ h2{font-size:1.8rem}
 <div class="badge">● Open to DevOps and Cloud roles</div>
 <h1>Sachin Rathod</h1>
 <div class="role-line">AWS Cloud &amp; DevOps Engineer</div>
-<div class="loc">Pune, Maharashtra, India</div>
+<div class="homecard">
+  <span class="house">🏠</span>
+  <span><b>Home town: Beed, Maharashtra</b><small>📍 Based in Pune</small></span>
+</div>
+<style>
+.homecard{display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;margin:12px auto;padding:12px 20px;
+text-align:left;border-radius:18px;border:1px solid #22d3ee;background:rgba(124,92,255,.18);animation:float 4s ease-in-out infinite}
+.homecard small{display:block;color:#b4b0d6}
+.house{font-size:2.4rem;display:inline-block;filter:drop-shadow(0 8px 10px #22d3ee);animation:spin3d 3s linear infinite}
+@keyframes spin3d{to{transform:rotateY(360deg)}}
+@keyframes float{50%{transform:translateY(-8px);box-shadow:0 18px 30px rgba(124,92,255,.45)}}
+@media(min-width:861px){.homecard{margin:12px 0}}
+@media(prefers-reduced-motion:reduce){.homecard,.house{animation:none}}
+</style>
 <nav aria-label="Main navigation">
 <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a>
 <a href="#experience">Experience</a><a href="#education">Education</a><a href="#contact">Contact</a><a href="#play">Quiz</a>
